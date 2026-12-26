@@ -2318,6 +2318,14 @@ public class PlayerActivity extends Activity implements AdBlockWebViewClient.Cal
         webTx = 0f; webTy = 0f; webScale = 1f;
         webAdjustMode = false;
         if (webAdjustOverlay != null) webAdjustOverlay.setVisibility(View.GONE);
+        // Reset the actual View transform synchronously: if the WebView already
+        // exists, ensureWeb() returns early and nothing else would clear it.
+        if (webContainer != null) {
+            webContainer.setTranslationX(0f);
+            webContainer.setTranslationY(0f);
+            webContainer.setScaleX(1f);
+            webContainer.setScaleY(1f);
+        }
     }
 
     private void applyWebTransform() {
