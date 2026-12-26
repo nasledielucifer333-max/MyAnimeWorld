@@ -170,6 +170,7 @@ public class PlayerActivity extends Activity implements AdBlockWebViewClient.Cal
     private SeekBar seekBar;
     private VideoView video;
     private WebView web;
+    private FrameLayout webContainer;
     private AdBlockWebViewClient webClient;
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
@@ -1494,6 +1495,8 @@ public class PlayerActivity extends Activity implements AdBlockWebViewClient.Cal
 
     private void startAltWeb() {
         webMode = true;
+        // Alt sources (AnimeGo/AnimeFox) never use the manual adjust transform.
+        if (!isMainAnimakimaPlayer()) clearWebTransformState();
         prepared = false;
         buffering = false;
         webPosMs = 0; webDurMs = 0; webLastPosSave = 0;
@@ -1594,9 +1597,15 @@ public class PlayerActivity extends Activity implements AdBlockWebViewClient.Cal
             }
         });
         web.addJavascriptInterface(new JsBridge(), "Maw");
+        // Dedicated container for the WebView: the manual adjust transform is applied
+        // to this container (main player only), never to the shared WebView itself,
+        // so app UI overlays and other players are unaffected.
+        webContainer = new FrameLayout(this);
+        webContainer.setBackgroundColor(Color.BLACK);
+        webContainer.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         FrameLayout.LayoutParams wlp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         wlp.gravity = Gravity.CENTER;
-        stage.addView(web, 0, wlp);
+        stage.addView(webContainer, 0, wlp);
         applyWebTransform();
     }
 
@@ -1621,11 +1630,16 @@ public class PlayerActivity extends Activity implements AdBlockWebViewClient.Cal
                 web.loadUrl("about:blank");
                 web.destroy();
             } catch (Throwable ignored) {}
-            try { stage.removeView(web); } catch (Throwable ignored) {}
+            try {
+                if (webContainer != null) stage.removeView(webContainer);
+                else stage.removeView(web);
+            } catch (Throwable ignored) {}
             web = null;
         }
+        webContainer = null;
         webClient = null;
         webReady = false;
+        clearWebTransformState();
     }
 
     private void removeVideo() {
@@ -1638,6 +1652,9 @@ public class PlayerActivity extends Activity implements AdBlockWebViewClient.Cal
 
     private void startWeb() {
         webMode = true;
+        // Switching to a non-main player in this instance must not inherit the
+        // manual adjust saved for "Наш плеер".
+        if (!isMainAnimakimaPlayer()) clearWebTransformState();
         playerViewSeq++;
         prepared = false;
         buffering = false;
@@ -2271,6 +2288,13 @@ public class PlayerActivity extends Activity implements AdBlockWebViewClient.Cal
     }
 
     private void toggleWebAdjustMode() {
+        // Manual adjust exists only for "Наш плеер" (main) on Animakima.
+        if (!isMainAnimakimaPlayer()) {
+            webAdjustMode = false;
+            if (webAdjustOverlay != null) webAdjustOverlay.setVisibility(View.GONE);
+            applyWebTransform();
+            return;
+        }
         webAdjustMode = !webAdjustMode;
         if (webAdjustOverlay != null) {
             if (webAdjustMode) webAdjustOverlay.bringToFront();
@@ -2286,12 +2310,33 @@ public class PlayerActivity extends Activity implements AdBlockWebViewClient.Cal
         Ui.toast(this, "Положение сброшено");
     }
 
+    private boolean isMainAnimakimaPlayer() {
+        return webMode && !isAltMode() && "main".equals(playerKey);
+    }
+
+    private void clearWebTransformState() {
+        webTx = 0f; webTy = 0f; webScale = 1f;
+        webAdjustMode = false;
+        if (webAdjustOverlay != null) webAdjustOverlay.setVisibility(View.GONE);
+    }
+
     private void applyWebTransform() {
-        if (web != null) {
-            web.setTranslationX(webTx);
-            web.setTranslationY(webTy);
-            web.setScaleX(webScale);
-            web.setScaleY(webScale);
+        View target = webContainer != null ? webContainer : web;
+        if (target == null) return;
+        if (isMainAnimakimaPlayer()) {
+            target.setTranslationX(webTx);
+            target.setTranslationY(webTy);
+            target.setScaleX(webScale);
+            target.setScaleY(webScale);
+        } else {
+            // Other players (Animakima alt players and alt sources) must never
+            // inherit the manual adjust: drop stored values and force identity
+            // on the container, so the shared WebView is never transformed.
+            webTx = 0f; webTy = 0f; webScale = 1f;
+            target.setTranslationX(0f);
+            target.setTranslationY(0f);
+            target.setScaleX(1f);
+            target.setScaleY(1f);
         }
     }
 
