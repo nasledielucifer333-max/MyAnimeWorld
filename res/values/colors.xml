@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Backgrounds -->
+    <color name="bg">#141018</color>
+    <color name="nav_bar">#191320</color>
+    <color name="surface">#1E1828</color>
+    <color name="surface_2">#282134</color>
+    <color name="surface_3">#332A42</color>
+
+    <!-- Primary accent (purple) -->
+    <color name="accent">#A86DFF</color>
+    <color name="accent_deep">#7C4DDB</color>
+    <color name="accent_light">#8C55F0</color>
+    <color name="accent_soft">#33A86DFF</color>
+    <color name="secondary">#FF7EB6</color>
+
+    <!-- Text -->
+    <color name="text">#F6F2FB</color>
+    <color name="text_muted">#B6AEC8</color>
+    <color name="text_disabled">#948BA8</color>
+    <color name="text_on_accent">#140E1E</color>
+
+    <!-- Semantic -->
+    <color name="success">#4CD98B</color>
+    <color name="error">#FF5C7A</color>
+    <color name="divider">#2F273B</color>
+
+    <!-- Launcher -->
+    <color name="ic_launcher_bg">#1B1326</color>
+</resources>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+
+    <!-- shoulders / collar silhouette -->
+    <path
+        android:pathData="M46,69 L45,77 L34,84 L74,84 L63,77 L62,69 Z"
+        android:fillColor="#FFD2C2E8" />
+
+    <!-- hair back volume with sharper spikes -->
+    <path
+        android:pathData="M34,54 C30,48 32,39 38,33 L42,28 L46,32 L50,26 L54,31 L58,26 L62,32 L66,28 L70,33 C76,39 78,48 74,54 C77,57 77,63 74,68 L70,74 L67,68 C69,63 69,58 68,54 L40,54 C39,58 39,63 41,68 L38,74 L34,68 C31,63 31,57 34,54 Z"
+        android:fillColor="#FFA88BD2"
+        android:strokeColor="#FF7A5FA8"
+        android:strokeWidth="1.1"
+        android:strokeLineJoin="round" />
+
+    <!-- face (sharper jaw) -->
+    <path
+        android:pathData="M54,43 C61,43 66.5,49 66.5,57.5 C66.5,64 63.5,69.5 59,72.5 L54,75 L49,72.5 C44.5,69.5 41.5,64 41.5,57.5 C41.5,49 47,43 54,43 Z"
+        android:fillColor="#FFFBF7FF" />
+
+    <!-- bangs (sharp/angular) -->
+    <path
+        android:pathData="M40,55 L39,47 L44,39 L47,48 L50,38 L54,47 L58,38 L61,48 L64,39 L69,47 L68,55 L63,55 L61,49 L58,55 L54,55 L54,48 L50,55 L46,55 L43,49 L41,55 Z"
+        android:fillColor="#FFA88BD2" />
+
+    <!-- side hair strands (sharp) -->
+    <path
+        android:pathData="M40,52 L37,60 L39,70 L43,66 L42,58 Z"
+        android:fillColor="#FFA88BD2" />
+    <path
+        android:pathData="M68,52 L71,60 L69,70 L65,66 L66,58 Z"
+        android:fillColor="#FFA88BD2" />
+
+    <!-- hair top highlight -->
+    <path
+        android:pathData="M46,34 L50,29 L54,33 L58,29 L62,34 C59,33 56.5,32.5 54,32.5 C51.5,32.5 49,33 46,34 Z"
+        android:fillColor="#FFCDBAE8" />
+
+    <!-- eyes: sharp/narrow, confident look -->
+    <path
+        android:pathData="M45.2,59.7 L49,57.6 L52.8,59.3"
+        android:fillColor="#00000000"
+        android:strokeColor="#FF2A1C3D"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M55.2,59.3 L59,57.6 L62.8,59.7"
+        android:fillColor="#00000000"
+        android:strokeColor="#FF2A1C3D"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- eye pupils -->
+    <path android:pathData="M49.1,60.5m-1.2,0a1.2,1.2 0,1 1,2.4 0a1.2,1.2 0,1 1,-2.4 0"
+        android:fillColor="#FF2A1C3D" />
+    <path android:pathData="M58.9,60.5m-1.2,0a1.2,1.2 0,1 1,2.4 0a1.2,1.2 0,1 1,-2.4 0"
+        android:fillColor="#FF2A1C3D" />
+
+    <!-- anime sparkle accent (kept, brand) -->
+    <path
+        android:pathData="M73.5,36.5L75.2,41.2L80.2,42.8L75.2,44.4L73.5,49.2L71.8,44.4L66.8,42.8L71.8,41.2Z"
+        android:fillColor="#FFFF7EB6" />
+    <path
+        android:pathData="M73.5,39.6L74.3,41.9L76.8,42.8L74.3,43.7L73.5,46.0L72.7,43.7L70.2,42.8L72.7,41.9Z"
+        android:fillColor="#FFFFC9DF" />
+
+    <!-- small accent -->
+    <path
+        android:pathData="M33.0,72.0L33.9,74.4L36.4,75.2L33.9,76.0L33.0,78.4L32.1,76.0L29.6,75.2L32.1,74.4Z"
+        android:fillColor="#99CDB8EA" />
+</vector>

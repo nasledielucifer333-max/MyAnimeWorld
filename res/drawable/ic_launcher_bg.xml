@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- base gradient -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="12" android:startY="10" android:endX="96" android:endY="100"
+                android:type="linear">
+                <item android:color="#FF4B238A" android:offset="0.0" />
+                <item android:color="#FF25143D" android:offset="0.55" />
+                <item android:color="#FF120D1D" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- soft glow behind mascot -->
+    <path android:pathData="M54,58m-30,0a30,30 0,1 1,60 0a30,30 0,1 1,-60 0"
+        android:fillColor="#2EA86DFF" />
+    <path android:pathData="M54,60m-18,0a18,18 0,1 1,36 0a18,18 0,1 1,-36 0"
+        android:fillColor="#1FFF7EB6" />
+    <!-- small sparkles -->
+    <path android:pathData="M23,30L24.1,33.0L27.2,33.9L24.1,34.9L23,38.0L21.9,34.9L18.8,33.9L21.9,33.0Z"
+        android:fillColor="#33FFFFFF" />
+    <path android:pathData="M83,72L83.9,74.5L86.5,75.3L83.9,76.1L83,78.6L82.1,76.1L79.5,75.3L82.1,74.5Z"
+        android:fillColor="#2BFFB3D9" />
+</vector>

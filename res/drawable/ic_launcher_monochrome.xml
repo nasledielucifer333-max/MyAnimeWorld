@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+
+    <!-- mascot silhouette: sharp hair + head + shoulders -->
+    <path
+        android:pathData="M54,26 L58,26 L62,32 L66,28 L70,33 C76,39 78,48 74,54 C77,57 77,63 74,68 L70,74 L67,68 C68.5,64 69.2,59 68.5,55 L66.5,57.5 C66.5,64 63.5,69.5 59,72.5 L54,75 L49,72.5 C44.5,69.5 41.5,64 41.5,57.5 L39.5,55 C38.8,59 39.5,64 41,68 L38,74 L34,68 C31,63 31,57 34,54 C30,48 32,39 38,33 L42,28 L46,32 L50,26 Z"
+        android:fillColor="#FFFFFFFF" />
+    <!-- angular bangs mass to keep recognizable silhouette -->
+    <path
+        android:pathData="M40,55 L39,47 L44,39 L47,48 L50,38 L54,47 L58,38 L61,48 L64,39 L69,47 L68,55 Z"
+        android:fillColor="#FFFFFFFF" />
+    <!-- shoulders -->
+    <path
+        android:pathData="M46,69 L45,77 L34,84 L74,84 L63,77 L62,69 Z"
+        android:fillColor="#FFFFFFFF" />
+
+    <!-- sparkle accent -->
+    <path
+        android:pathData="M73.5,36.5L75.2,41.2L80.2,42.8L75.2,44.4L73.5,49.2L71.8,44.4L66.8,42.8L71.8,41.2Z"
+        android:fillColor="#FFFFFFFF" />
+</vector>
