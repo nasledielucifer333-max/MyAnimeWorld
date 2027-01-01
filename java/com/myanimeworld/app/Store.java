@@ -480,6 +480,50 @@ public final class Store {
         saveLibrary(lib);
     }
 
+    /** Batch: mark all episodes of a title as watched/unwatched with a single library save. */
+    public static synchronized void markAllEpisodesWatched(Models.TitleInfo a, boolean watched) {
+        if (a == null || a.episodeList == null) return;
+        markEpisodesWatched(a, 0, a.episodeList.size() - 1, watched);
+    }
+
+    /** Mark an inclusive episode range with one storage read and one write. */
+    public static synchronized void markEpisodesWatched(Models.TitleInfo a, int fromIndex, int toIndex, boolean watched) {
+        if (a == null || a.url == null || a.url.isEmpty() || a.episodeList == null) return;
+        int from = Math.max(0, fromIndex);
+        int to = Math.min(toIndex, a.episodeList.size() - 1);
+        if (from > to) return;
+        if (StoreFacade.active(prefs)) {
+            StoreFacade.markEpisodesWatched(prefs, a, from, to, watched);
+            return;
+        }
+        List<Models.LibraryEntry> lib = libraryInternal();
+        Models.LibraryEntry e = findLib(lib, a.url);
+        if (e == null) { e = entryFromAnime(a); lib.add(0, e); }
+        applyAnimeMeta(e, a);
+        java.util.Set<String> sids = new java.util.HashSet<String>(e.watchedSids);
+        java.util.Set<Integer> indexes = new java.util.HashSet<Integer>(e.watchedIdx);
+        java.util.Set<String> removedSids = new java.util.HashSet<String>();
+        java.util.Set<Integer> removedIndexes = new java.util.HashSet<Integer>();
+        for (int i = from; i <= to; i++) {
+            Models.Episode ep = a.episodeList.get(i);
+            if (ep == null) continue;
+            String sid = ep.sid == null ? "" : ep.sid;
+            if (watched) {
+                if (!sid.isEmpty() && sids.add(sid)) e.watchedSids.add(sid);
+                if (indexes.add(i)) e.watchedIdx.add(i);
+            } else {
+                if (!sid.isEmpty() && sids.remove(sid)) removedSids.add(sid);
+                if (indexes.remove(i)) removedIndexes.add(i);
+            }
+        }
+        if (!removedSids.isEmpty()) e.watchedSids.removeAll(removedSids);
+        if (!removedIndexes.isEmpty()) e.watchedIdx.removeAll(removedIndexes);
+        e.watchedCount = Math.max(e.watchedSids.size(), e.watchedIdx.size());
+        e.updatedTs = System.currentTimeMillis();
+        if (e.addedTs == 0) e.addedTs = e.updatedTs;
+        saveLibrary(lib);
+    }
+
     public static synchronized void setTotalEpisodesKnown(String url, int total) {
         if (StoreFacade.active(prefs)) { StoreFacade.setTotalEpisodesKnown(prefs, url, total); return; }
         if (url == null || total <= 0) return;

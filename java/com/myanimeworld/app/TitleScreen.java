@@ -39,6 +39,7 @@ public class TitleScreen extends BaseScreen {
     private String selectedPlayer = "";
     private Models.HistoryEntry hist;
     private boolean isFav = false;
+    private boolean watchedUpdateRunning = false;
 
     private LinearLayout body;
     private ImageView favIcon;
@@ -1011,12 +1012,12 @@ public class TitleScreen extends BaseScreen {
                 });
     }
 
-    private void syncProgress(String sid) {
-        if (info == null) return;
-        if (info.url == null || info.url.isEmpty()) info.url = urlPath;
-        if (info.source == null || info.source.isEmpty()) info.source = Source.idForUrl(urlPath);
+    private void syncProgress(Models.TitleInfo target, String sid) {
+        if (target == null) return;
+        if (target.url == null || target.url.isEmpty()) target.url = urlPath;
+        if (target.source == null || target.source.isEmpty()) target.source = Source.idForUrl(urlPath);
         ProgressSynchronizer.syncPlayer(new SharedPreferencesPrefStore(
-                act.getSharedPreferences("maw_prefs", android.content.Context.MODE_PRIVATE)), info, sid);
+                act.getSharedPreferences("maw_prefs", android.content.Context.MODE_PRIVATE)), target, sid);
     }
 
     private void syncAllProgress() {
@@ -1026,19 +1027,80 @@ public class TitleScreen extends BaseScreen {
 
     private void toggleEpisodeWatched(int idx) {
         if (info == null || idx < 0 || idx >= info.episodeList.size()) return;
-        Models.Episode ep = info.episodeList.get(idx);
-        Models.LibraryEntry le = Store.getLibraryEntry(urlPath);
-        boolean watched = le != null && le.isWatched(ep.sid, idx);
-        if (!watched && le == null) {
-            watched = StoreFacade.isEpisodeWatched(act.getSharedPreferences(
-                    "maw_prefs", android.content.Context.MODE_PRIVATE), urlPath, ep.sid, idx);
-        }
-        Store.markEpisodeWatched(info, ep.sid, idx, !watched);
-        syncProgress(ep.sid);
-        // if marking watched, also ensure status is at least watching
-        String st = Store.getWatchStatus(urlPath);
-        if (!watched && (st == null || st.isEmpty())) Store.setWatchStatus(info, Models.WatchStatus.WATCHING);
-        Ui.toast(act, watched ? "Серия отмечена как непросмотренная" : "Серия отмечена просмотренной");
+        updateEpisodesWatched(idx, idx, null, true, false, null);
+    }
+
+    /** Run watched-state storage and synchronization off the UI thread. */
+    private void updateEpisodesWatched(final int fromIndex, final int toIndex,
+            final Boolean watched, final boolean ensureWatching, final boolean syncAll,
+            final String message) {
+        if (info == null || watchedUpdateRunning || info.episodeList == null) return;
+        final Models.TitleInfo target = info;
+        final int from = Math.max(0, fromIndex);
+        final int to = Math.min(toIndex, target.episodeList.size() - 1);
+        if (from > to) return;
+        watchedUpdateRunning = true;
+        Repo.bg(new Runnable() {
+            @Override public void run() {
+                final boolean[] newWatched = new boolean[1];
+                try {
+                    final android.content.SharedPreferences prefs = act.getSharedPreferences(
+                            "maw_prefs", android.content.Context.MODE_PRIVATE);
+                    if (watched == null) {
+                        if (from != to) throw new IllegalArgumentException("Toggle requires one episode");
+                        Models.Episode ep = target.episodeList.get(from);
+                        Models.LibraryEntry le = Store.getLibraryEntry(target.url);
+                        boolean current = le != null && le.isWatched(ep.sid, from);
+                        if (!current && le == null) {
+                            current = StoreFacade.isEpisodeWatched(prefs, target.url, ep.sid, from);
+                        }
+                        newWatched[0] = !current;
+                        Store.markEpisodeWatched(target, ep.sid, from, newWatched[0]);
+                    } else {
+                        newWatched[0] = watched.booleanValue();
+                        if (from == to) {
+                            Models.Episode ep = target.episodeList.get(from);
+                            Store.markEpisodeWatched(target, ep.sid, from, newWatched[0]);
+                        } else {
+                            Store.markEpisodesWatched(target, from, to, newWatched[0]);
+                        }
+                    }
+                    if (!syncAll) {
+                        Models.Episode ep = target.episodeList.get(from);
+                        syncProgress(target, ep.sid);
+                    }
+                    if (ensureWatching && newWatched[0]) {
+                        String st = Store.getWatchStatus(target.url);
+                        if (st == null || st.isEmpty()) {
+                            Store.setWatchStatus(target, Models.WatchStatus.WATCHING);
+                        }
+                    }
+                    if (syncAll) syncAllProgress();
+                    Repo.ui(new Runnable() {
+                        @Override public void run() {
+                            watchedUpdateRunning = false;
+                            if (info != target) return;
+                            if (message != null) {
+                                Ui.toast(act, message);
+                            } else {
+                                Ui.toast(act, newWatched[0]
+                                        ? "Серия отмечена просмотренной"
+                                        : "Серия отмечена как непросмотренная");
+                            }
+                            rerender();
+                            updateStatusUi();
+                        }
+                    });
+                } catch (final Exception e) {
+                    Repo.ui(new Runnable() {
+                        @Override public void run() {
+                            watchedUpdateRunning = false;
+                            if (info == target) Ui.toast(act, "Не удалось обновить отметки серий");
+                        }
+                    });
+                }
+            }
+        });
     }
 
     private void showRatingDialog() {
@@ -1066,20 +1128,14 @@ public class TitleScreen extends BaseScreen {
                 .setTitle("Эпизоды")
                 .setItems(opts, (d,w) -> {
                     if (w == 0) {
-                        for (int i=0;i<info.episodeList.size();i++) {
-                            Models.Episode ep = info.episodeList.get(i);
-                            Store.markEpisodeWatched(info, ep.sid, i, true);
-                        }
+                        Store.markAllEpisodesWatched(info, true);
                         String st = Store.getWatchStatus(urlPath);
                         if (st == null || st.isEmpty()) Store.setWatchStatus(info, Models.WatchStatus.WATCHING);
                         Ui.toast(act, "Все серии отмечены просмотренными");
                         syncAllProgress();
                         rerender();
                     } else if (w == 1) {
-                        for (int i=0;i<info.episodeList.size();i++) {
-                            Models.Episode ep = info.episodeList.get(i);
-                            Store.markEpisodeWatched(info, ep.sid, i, false);
-                        }
+                        Store.markAllEpisodesWatched(info, false);
                         Ui.toast(act, "Отметки серий сброшены");
                         syncAllProgress();
                         rerender();
